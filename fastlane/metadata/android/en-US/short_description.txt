@@ -1,0 +1,1 @@
+A focus timer that can't be uninstalled while you're focusing.

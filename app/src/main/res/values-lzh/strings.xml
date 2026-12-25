@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance">外觀</string>
+    <string name="appearance_system">從系統</string>
+    <string name="appearance_light">明</string>
+    <string name="appearance_dark">暗</string>
+    <string name="focused_today">今日專注</string>
+    <string name="based_on_reef">基於 Reef</string>
+</resources>
