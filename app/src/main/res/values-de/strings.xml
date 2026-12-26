@@ -339,4 +339,12 @@
     <string name="appearance_dark">Dunkel</string>
     <string name="focused_today">Heute fokussiert</string>
     <string name="based_on_reef">Basiert auf Reef</string>
+    <string name="days_short_format">%1$dd</string>
+    <string name="days">Tage</string>
+    <string name="strict_add_title">%1$s hinzufügen?</string>
+    <string name="strict_add_warning">Möchtest du diese App wirklich hinzufügen? Der strikte Modus ist an, du kannst sie also erst nach Ende der Sitzung wieder entfernen.</string>
+    <string name="strict_whitelist_note">Der strikte Modus ist an. Du kannst Apps hinzufügen, aber bis zum Ende der Sitzung keine entfernen.</string>
+    <string name="strict_no_remove">Im strikten Modus kannst du keine Apps entfernen</string>
+    <string name="strict_long_title">Für %1$s sperren?</string>
+    <string name="strict_long_warning">Der strikte Modus lässt sich nicht pausieren oder abbrechen. Du kannst diese Sitzung erst beenden, wenn die Zeit um ist.</string>
 </resources>

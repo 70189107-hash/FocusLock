@@ -2,6 +2,24 @@
 
 Notable changes to FocusLock. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0 - 2026-12-26
+
+### Added
+
+- Focus sessions can last up to 7 days. The dial can be set in minutes, hours or days.
+- FocusLock asks for confirmation before a strict session of a day or longer.
+
+### Changed
+
+- During a strict session, apps can be added to the whitelist after a warning, but not removed.
+- Countdowns show hours and days instead of only minutes.
+- Focus time that runs past midnight is counted on each day it covers.
+
+### Fixed
+
+- Closing the app right after Android restarted it could end a running session.
+- Portuguese durations were missing their units.
+
 ## 1.0.0 - 2026-12-25
 
 First public release.

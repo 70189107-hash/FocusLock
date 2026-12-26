@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.ashannauman.focuslock.R
-import com.ashannauman.focuslock.accessibility.formatTime
 import com.ashannauman.focuslock.navigation.Screen
 import com.ashannauman.focuslock.ui.LocalAppExtras
 import com.ashannauman.focuslock.ui.kit.*
@@ -103,6 +102,9 @@ fun TimerContent(
     var mode by rememberSaveable { mutableIntStateOf(0) }
     val plan = rememberPlan()
     val list = rememberLazyListState()
+    var confirming by remember { mutableStateOf(false) }
+
+    if (confirming) LongStrictDialog(plan.minutes, { onStartTimer(plan.config(mode)) }) { confirming = false }
 
     LaunchedEffect(stage) { list.scrollToItem(0) }
     LaunchedEffect(active) {
@@ -133,7 +135,11 @@ fun TimerContent(
                 val background = MaterialTheme.colorScheme.background
                 PrimaryButton(
                     text = stringResource(if (mode == 0) R.string.start else R.string.start_pomodoro),
-                    onClick = { onStartTimer(plan.config(mode)) },
+                    onClick = {
+                        // A day or more without a way out deserves a second look.
+                        if (mode == 0 && plan.strict && plan.minutes >= DAY_MINUTES) confirming = true
+                        else onStartTimer(plan.config(mode))
+                    },
                     modifier = Modifier
                         .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to background))
                         .navigationBarsPadding()
@@ -239,9 +245,25 @@ private fun Setup(plan: Plan, mode: Int, onMode: (Int) -> Unit) {
         ) { current ->
             if (current == 0) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    DurationDial(plan.minutes, { plan.minutes = it }, Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(24.dp))
-                    Presets(listOf(5, 15, 30, 60, 90, 120, 180), plan.minutes) { plan.minutes = it }
+                    var unit by rememberSaveable { mutableStateOf(DialUnit.MINUTES) }
+                    DurationDial(
+                        plan.minutes, { plan.minutes = it }, Modifier.fillMaxWidth(),
+                        max = MAX_SESSION_MINUTES, unit = unit
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    Segmented(
+                        listOf(
+                            stringResource(R.string.minutes),
+                            stringResource(R.string.hours),
+                            stringResource(R.string.days)
+                        ),
+                        unit.ordinal, { unit = DialUnit.entries[it] }
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Presets(
+                        listOf(5, 15, 30, 60, 90, 120, 180, 360, 720, DAY_MINUTES, 3 * DAY_MINUTES, MAX_SESSION_MINUTES),
+                        plan.minutes
+                    ) { plan.minutes = it }
                 }
             } else {
                 Panel {
@@ -260,6 +282,23 @@ private fun Setup(plan: Plan, mode: Int, onMode: (Int) -> Unit) {
 }
 
 @Composable
+private fun LongStrictDialog(minutes: Int, onStart: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text(stringResource(R.string.strict_long_title, sessionDuration(LocalContext.current, minutes))) },
+        text = { Text(stringResource(R.string.strict_long_warning)) },
+        confirmButton = {
+            TextButton({
+                onDismiss()
+                onStart()
+            }) { Text(stringResource(R.string.start)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+@Composable
 fun Presets(options: List<Int>, selected: Int, onPick: (Int) -> Unit) {
     val context = LocalContext.current
     Row(
@@ -269,7 +308,7 @@ fun Presets(options: List<Int>, selected: Int, onPick: (Int) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { option ->
-            Choice(shortDuration(context, option), selected == option, { onPick(option) })
+            Choice(sessionDuration(context, option), selected == option, { onPick(option) })
         }
     }
 }
@@ -435,7 +474,7 @@ private fun Running(
                 RollingText(
                     timeLeft,
                     MaterialTheme.typography.displayLarge.copy(
-                        fontSize = (if (timeLeft.length > 5) 58.sp else 70.sp) * digits,
+                        fontSize = (if (timeLeft.length > 8) 38.sp else if (timeLeft.length > 5) 54.sp else 70.sp) * digits,
                         lineHeight = 78.sp * digits
                     ),
                     color = color,

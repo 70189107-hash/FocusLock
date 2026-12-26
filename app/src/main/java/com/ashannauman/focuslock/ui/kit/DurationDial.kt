@@ -1,5 +1,6 @@
 package com.ashannauman.focuslock.ui.kit
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -26,36 +27,40 @@ import androidx.compose.ui.unit.dp
 import com.ashannauman.focuslock.R
 import com.ashannauman.focuslock.ui.LocalAppExtras
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+/** The longest daily limit. */
 const val MAX_DIAL_MINUTES = 12 * 60 + 59
 
-fun shortDuration(context: android.content.Context, minutes: Int): String = when {
-    minutes < 60 -> context.getString(R.string.minutes_short_format, minutes)
-    minutes % 60 == 0 -> context.getString(R.string.hours_short_format, minutes / 60)
-    else -> context.getString(R.string.hour_min_short_suffix, minutes / 60, minutes % 60)
-}
-
 /**
- * Sixty minutes to a turn. Drag around the ring to set the time; keep going past the top
- * to add hours. The buttons underneath step one minute, or run while held.
+ * Drag around the ring to set the time; keep going past the top to add another turn. The buttons
+ * underneath take one step, or run while held. [unit] says how much a turn and a step are.
  */
 @Composable
 fun DurationDial(
     minutes: Int,
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = LocalAppExtras.current.warm.top
+    color: Color = LocalAppExtras.current.warm.top,
+    max: Int = MAX_DIAL_MINUTES,
+    unit: DialUnit = DialUnit.MINUTES
 ) {
     val context = LocalContext.current
     val view = LocalView.current
     val current by rememberUpdatedState(minutes)
     val change by rememberUpdatedState(onChange)
-    val shown by animateFloatAsState(minutes.toFloat(), settle(), label = "dial")
+    val scale by rememberUpdatedState(unit)
+    val turns = minutes / unit.turn.toFloat()
+    val shown = remember { Animatable(turns) }
+    LaunchedEffect(turns) {
+        // A week is 168 turns of minutes: far jumps go straight there instead of spinning.
+        if (abs(turns - shown.value) > 3f) shown.snapTo(turns) else shown.animateTo(turns, settle())
+    }
     var held by remember { mutableStateOf(false) }
     val grip by animateFloatAsState(if (held) 1f else 0f, playful(), label = "grip")
     val description = stringResource(R.string.minutes)
@@ -78,16 +83,17 @@ fun DurationDial(
                     .fillMaxSize()
                     .semantics {
                         contentDescription = description
-                        stateDescription = shortDuration(context, minutes)
-                        progressBarRangeInfo = ProgressBarRangeInfo(minutes.toFloat(), 0f..MAX_DIAL_MINUTES.toFloat())
+                        stateDescription = sessionDuration(context, minutes)
+                        progressBarRangeInfo = ProgressBarRangeInfo(minutes.toFloat(), 0f..max.toFloat())
                         setProgress {
-                            change(it.roundToInt().coerceIn(0, MAX_DIAL_MINUTES))
+                            change(it.roundToInt().coerceIn(0, max))
                             true
                         }
                     }
                     .pointerInput(Unit) {
                         var angle = 0f
                         var exact = 0f
+                        var start = 0
                         var tracking = false
                         fun angleAt(p: Offset) = atan2(p.y - size.height / 2f, p.x - size.width / 2f)
                         detectDragGestures(
@@ -95,7 +101,8 @@ fun DurationDial(
                                 // Only the ring turns the dial, so the page still scrolls elsewhere.
                                 tracking = hypot(p.x - size.width / 2f, p.y - size.height / 2f) > size.width * 0.27f
                                 angle = angleAt(p)
-                                exact = current.toFloat()
+                                start = current
+                                exact = start.toFloat()
                                 held = tracking
                             },
                             onDragEnd = { held = false },
@@ -107,8 +114,8 @@ fun DurationDial(
                             if (delta > PI) delta -= (2 * PI).toFloat()
                             if (delta < -PI) delta += (2 * PI).toFloat()
                             angle += delta
-                            exact = (exact + delta / (2 * PI).toFloat() * 60f).coerceIn(0f, MAX_DIAL_MINUTES.toFloat())
-                            val next = exact.roundToInt()
+                            exact = (exact + delta / (2 * PI).toFloat() * scale.turn).coerceIn(0f, max.toFloat())
+                            val next = scale.snap(start, exact, max)
                             if (next != current) {
                                 view.tick()
                                 change(next)
@@ -118,16 +125,18 @@ fun DurationDial(
             ) {
                 val ring = 22.dp.toPx()
                 val radius = size.minDimension / 2 - ring / 2 - 6.dp.toPx()
-                val sweep = shown / 60f * 360f
-                val turn = sweep % 360f
+                val sweep = shown.value.coerceAtLeast(0f) * 360f
+                // Seven days is one full ring, not the start of another turn.
+                val turn = if (unit == DialUnit.DAYS) sweep.coerceAtMost(360f) else sweep % 360f
+                val gap = 360f / unit.marks
 
-                // Minute marks inside the ring; the ones already passed are lit.
-                for (i in 0 until 60) {
-                    val a = (i * 6f - 90f) * PI.toFloat() / 180f
-                    val major = i % 5 == 0
+                // Marks inside the ring; the ones already passed are lit.
+                for (i in 0 until unit.marks) {
+                    val a = (i * gap - 90f) * PI.toFloat() / 180f
+                    val major = i % unit.major == 0
                     val outer = radius - ring / 2 - 10.dp.toPx()
                     val inner = outer - (if (major) 9.dp else 4.dp).toPx()
-                    val lit = sweep >= 360f || i * 6f <= turn && shown > 0.2f
+                    val lit = sweep >= 360f || i * gap <= turn && sweep > 1f
                     drawLine(
                         if (lit) color else faint,
                         center + Offset(cos(a) * inner, sin(a) * inner),
@@ -152,10 +161,10 @@ fun DurationDial(
                 drawCircle(color, r * 0.42f, spot)
             }
             RollingText(
-                shortDuration(context, minutes),
+                sessionDuration(context, minutes),
                 MaterialTheme.typography.displayMedium,
                 Modifier.graphicsLayer {
-                    val s = (if (minutes >= 600) 0.72f else if (minutes > 60 && minutes % 60 != 0) 0.84f else 1f) + 0.04f * grip
+                    val s = (if (minutes >= DAY_MINUTES && minutes % 60 != 0) 0.6f else if (minutes >= 600) 0.72f else if (minutes > 60 && minutes % 60 != 0) 0.84f else 1f) + 0.04f * grip
                     scaleX = s
                     scaleY = s
                 },
@@ -166,8 +175,14 @@ fun DurationDial(
             Modifier.padding(top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            StepButton(false, stringResource(R.string.decrease_minutes), minutes > 0, { change((current - 1).coerceAtLeast(0)) }, size = 52.dp)
-            StepButton(true, stringResource(R.string.increase_minutes), minutes < MAX_DIAL_MINUTES, { change((current + 1).coerceAtMost(MAX_DIAL_MINUTES)) }, size = 52.dp)
+            StepButton(
+                false, stringResource(if (unit == DialUnit.MINUTES) R.string.decrease_minutes else R.string.decrease),
+                minutes > 0, { change(scale.move(current, -1, max)) }, size = 52.dp
+            )
+            StepButton(
+                true, stringResource(if (unit == DialUnit.MINUTES) R.string.increase_minutes else R.string.increase),
+                minutes < max, { change(scale.move(current, 1, max)) }, size = 52.dp
+            )
         }
     }
 }

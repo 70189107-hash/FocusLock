@@ -5,10 +5,15 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.ashannauman.focuslock.timer.TimerStateManager
 import com.ashannauman.focuslock.ui.appusage.AppUsageScreen
 import com.ashannauman.focuslock.ui.appusage.AppUsageStats
 import com.ashannauman.focuslock.ui.appusage.AppUsageViewModel
@@ -48,17 +53,25 @@ fun WhitelistScreenWrapper(
     packageManager: PackageManager,
     currentPackageName: String
 ) {
+    val context = LocalContext.current.applicationContext
+    val timer by TimerStateManager.state.collectAsState()
+    val strict = remember(timer.isRunning, timer.isPaused, timer.isStrictMode) {
+        TimerStateManager.isStrictSession(context)
+    }
     val viewModel: WhitelistViewModel = viewModel(
         factory = object: ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T: ViewModel> create(modelClass: Class<T>): T =
-                WhitelistViewModel(launcherApps, packageManager, currentPackageName) as T
+                WhitelistViewModel(launcherApps, packageManager, currentPackageName) {
+                    TimerStateManager.isStrictSession(context)
+                } as T
         }
     )
 
     WhitelistScreen(
         onBackPress = { navController.popBackStack() },
         uiState = viewModel.uiState.value,
+        isStrictSession = strict,
         onToggle = viewModel::toggleWhitelist,
         searchQuery = viewModel.searchQuery.value,
         onSearchQueryChange = viewModel::onSearchQueryChange

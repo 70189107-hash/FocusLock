@@ -207,7 +207,7 @@ private fun Hero(
     )
 
     val sessions by FocusStats.sessions.collectAsState()
-    val focusedToday = remember(sessions) { FocusStats.sessionsToday().sumOf { it.totalFocusTime } / 60_000 }
+    val focusedToday = remember(sessions) { FocusStats.focusToday() / 60_000 }
     val focused by animatedLong(focusedToday, 1100)
 
     // Idle water sits a little under half. Sliding the lock fills the sphere.
@@ -243,8 +243,10 @@ private fun Hero(
                             if (state.isPaused) stringResource(R.string.paused_status) else phaseLabel(phase),
                             style = MaterialTheme.typography.titleMedium, color = color
                         )
+                        val size = if (timeLeft.length > 8) 0.68f else if (timeLeft.length > 5) 0.86f else 1f
+                        val figures = MaterialTheme.typography.displayMedium
                         RollingText(
-                            timeLeft, MaterialTheme.typography.displayMedium,
+                            timeLeft, figures.copy(fontSize = figures.fontSize * size),
                             color = color, downwards = true
                         )
                     } else {
@@ -285,7 +287,7 @@ private fun Hero(
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     SlideToLock(
-                        label = stringResource(R.string.slide) + " · " + shortDuration(context, sessionLength),
+                        label = stringResource(R.string.slide) + " · " + sessionDuration(context, sessionLength),
                         description = stringResource(R.string.start_focus_session),
                         onProgress = { slide = it },
                         onLocked = onLocked

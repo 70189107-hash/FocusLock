@@ -347,4 +347,12 @@
     <string name="appearance_dark">Oscuro</string>
     <string name="focused_today">Enfocado hoy</string>
     <string name="based_on_reef">Basado en Reef</string>
+    <string name="days_short_format">%1$dd</string>
+    <string name="days">Días</string>
+    <string name="strict_add_title">¿Añadir %1$s?</string>
+    <string name="strict_add_warning">¿Seguro que quieres añadir esta aplicación? El modo estricto está activado, así que no podrás quitarla hasta que termine la sesión.</string>
+    <string name="strict_whitelist_note">El modo estricto está activado. Puedes añadir aplicaciones, pero no quitarlas hasta que termine la sesión.</string>
+    <string name="strict_no_remove">No puedes quitar aplicaciones en modo estricto</string>
+    <string name="strict_long_title">¿Bloquear durante %1$s?</string>
+    <string name="strict_long_warning">El modo estricto no se puede pausar ni cancelar. No podrás detener esta sesión hasta que se acabe el tiempo.</string>
 </resources>

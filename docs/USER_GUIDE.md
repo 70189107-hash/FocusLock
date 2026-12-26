@@ -28,11 +28,13 @@ one (30 minutes the first time).
 
 **With options.** Open the **Focus** tab:
 
-- **Timer** is one stretch of focus. Turn the dial or tap a preset.
+- **Timer** is one stretch of focus, up to **7 days**. Turn the dial or tap a preset. Switch the dial
+  between **Minutes**, **Hours** and **Days** to set long times quickly.
 - **Pomodoro** splits the time into rounds: focus, short break, focus, and so on, with a long break at
   the end. The usual pattern is 25 minutes of focus and 5 of rest.
 - **Flexible or strict.** In flexible mode you can pause, restart or cancel. In strict mode you can't
   do any of those while a focus stretch is running. The Home slider always starts a flexible session.
+  FocusLock asks once more before a strict session of a day or longer, because you can't stop it.
 
 During focus, opening a blocked app sends you back to your home screen. When the time is up,
 everything works normally again.
@@ -68,6 +70,9 @@ The lock is made to beat an impulse, not a determined expert. It can't prevent:
 Tap **Whitelist apps** on Home and switch on the apps you want during focus. Phone calls, messages,
 your keyboard and the apps that came with your phone are allowed at first. You can switch those off
 too, if you want them blocked.
+
+**In strict mode** you can still add an app, but FocusLock asks if you're sure, because you can't take
+it off the list again until the session ends. The same goes for apps that were already on it.
 
 This list only affects focus sessions. Limits and routines still apply to apps on it.
 

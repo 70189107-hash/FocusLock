@@ -16,7 +16,8 @@ import kotlinx.coroutines.withContext
 class WhitelistViewModel(
     private val launcherApps: LauncherApps,
     private val packageManager: PackageManager,
-    private val currentPackageName: String
+    private val currentPackageName: String,
+    private val isStrictSession: () -> Boolean
 ): ViewModel() {
 
     private val _uiState = mutableStateOf<AllowedAppsState>(AllowedAppsState.Loading)
@@ -105,6 +106,7 @@ class WhitelistViewModel(
     }
 
     fun toggleWhitelist(app: WhitelistedApp) {
+        if (!canToggle(app.isWhitelisted, isStrictSession())) return
         if (app.isWhitelisted) Whitelist.unwhitelist(app.packageName)
         else Whitelist.whitelist(app.packageName)
 
@@ -118,3 +120,6 @@ class WhitelistViewModel(
         updateFilteredList()
     }
 }
+
+/** During a strict session, apps can be added to the whitelist but not taken off it. */
+fun canToggle(isWhitelisted: Boolean, isStrictSession: Boolean): Boolean = !(isWhitelisted && isStrictSession)

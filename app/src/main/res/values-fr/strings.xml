@@ -347,4 +347,12 @@
     <string name="appearance_dark">Sombre</string>
     <string name="focused_today">Concentration aujourd\'hui</string>
     <string name="based_on_reef">Basé sur Reef</string>
+    <string name="days_short_format">%1$dj</string>
+    <string name="days">Jours</string>
+    <string name="strict_add_title">Ajouter %1$s ?</string>
+    <string name="strict_add_warning">Voulez-vous vraiment ajouter cette application ? Le mode strict est activé : vous ne pourrez pas la retirer avant la fin de la session.</string>
+    <string name="strict_whitelist_note">Le mode strict est activé. Vous pouvez ajouter des applications, mais pas en retirer avant la fin de la session.</string>
+    <string name="strict_no_remove">Impossible de retirer des applications en mode strict</string>
+    <string name="strict_long_title">Verrouiller pendant %1$s ?</string>
+    <string name="strict_long_warning">Le mode strict ne peut être ni mis en pause ni annulé. Vous ne pourrez pas arrêter cette session avant la fin du temps.</string>
 </resources>

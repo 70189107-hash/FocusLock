@@ -38,6 +38,16 @@ data class FocusSession(
     val totalFocusTime: Long
         get() = phases.filter { it.type == PhaseType.FOCUS }.sumOf { it.actualDuration }
 
+    /** The part of the focus time that falls inside [range], for sessions that run past midnight. */
+    fun focusTimeIn(range: LongRange): Long = phases.filter { it.type == PhaseType.FOCUS }.sumOf {
+        val from = maxOf(it.startTimestamp, range.first)
+        val to = minOf(it.startTimestamp + it.actualDuration, range.last + 1)
+        (to - from).coerceAtLeast(0L)
+    }
+
+    fun overlaps(range: LongRange): Boolean =
+        startTimestamp <= range.last && maxOf(startTimestamp, endTimestamp) >= range.first
+
     val totalBlockEvents: Int
         get() = phases.sumOf { it.blockEvents.size }
 

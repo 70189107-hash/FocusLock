@@ -41,12 +41,6 @@ internal fun formatFocusDuration(millis: Long): String {
     }
 }
 
-private fun dayBounds(first: LocalDate, last: LocalDate): LongRange {
-    val zone = ZoneId.systemDefault()
-    return first.atStartOfDay(zone).toInstant().toEpochMilli()..
-            last.atTime(LocalTime.MAX).atZone(zone).toInstant().toEpochMilli()
-}
-
 @Composable
 fun FocusStatsScreen(
     onBackPressed: () -> Unit,
@@ -66,28 +60,24 @@ fun FocusStatsScreen(
         }
     }
 
-    val sessions = remember(range, offset, selected, allSessions, today) {
+    val bounds = remember(range, offset, selected, today) {
         val pick = selected
+        val monday = today.plusWeeks(offset.toLong()).with(DayOfWeek.MONDAY)
+        val month = YearMonth.from(today).plusMonths(offset.toLong())
         when {
-            range == FocusRange.DAILY -> FocusStats.sessionsForDay(offset)
-            pick == null && range == FocusRange.WEEKLY -> FocusStats.sessionsForWeek(offset)
-            pick == null -> FocusStats.sessionsForMonth(offset)
-            range == FocusRange.WEEKLY -> {
-                val day = today.plusWeeks(offset.toLong()).with(DayOfWeek.MONDAY).plusDays(pick.toLong())
-                val bounds = dayBounds(day, day)
-                allSessions.filter { it.startTimestamp in bounds }
-            }
-
+            range == FocusRange.DAILY -> FocusStats.dayBounds(today.plusDays(offset.toLong()))
+            range == FocusRange.WEEKLY && pick == null -> FocusStats.dayBounds(monday, monday.plusDays(6))
+            range == FocusRange.WEEKLY -> FocusStats.dayBounds(monday.plusDays(pick!!.toLong()))
+            pick == null -> FocusStats.dayBounds(month.atDay(1), month.atEndOfMonth())
             else -> {
-                val month = YearMonth.from(today).plusMonths(offset.toLong())
                 val first = month.atDay(1).plusDays(pick * 7L)
-                val bounds = dayBounds(first, minOf(first.plusDays(6), month.atEndOfMonth()))
-                allSessions.filter { it.startTimestamp in bounds }
+                FocusStats.dayBounds(first, minOf(first.plusDays(6), month.atEndOfMonth()))
             }
         }
     }
+    val sessions = remember(bounds, allSessions) { FocusStats.sessionsIn(bounds) }
 
-    val totalFocus = remember(sessions) { sessions.sumOf { it.totalFocusTime } }
+    val totalFocus = remember(bounds, allSessions) { FocusStats.focusTimeIn(bounds) }
     val totalBlocks = remember(sessions) { sessions.sumOf { it.totalBlockEvents } }
 
     val period = when {

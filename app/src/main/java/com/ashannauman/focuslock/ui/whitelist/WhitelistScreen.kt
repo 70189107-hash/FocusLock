@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.UserHandle
+import android.widget.Toast
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,14 +14,19 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,10 +53,15 @@ sealed interface AllowedAppsState {
 fun WhitelistScreen(
     onBackPress: () -> Unit,
     uiState: AllowedAppsState,
+    isStrictSession: Boolean,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onToggle: (WhitelistedApp) -> Unit,
 ) {
+    val context = LocalContext.current
+    var adding by remember { mutableStateOf<WhitelistedApp?>(null) }
+    adding?.let { app -> AddDialog(app, { onToggle(app) }) { adding = null } }
+
     AppScreen(title = stringResource(R.string.whitelist_apps_title), onBack = onBackPress) {
         item(key = "search") {
             Column(Modifier.riseIn(1).padding(bottom = 16.dp)) {
@@ -60,6 +71,7 @@ fun WhitelistScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (isStrictSession) StrictNote(Modifier.padding(bottom = 16.dp))
                 SearchField(searchQuery, onSearchQueryChange)
             }
         }
@@ -72,8 +84,18 @@ fun WhitelistScreen(
                 }
                 itemsIndexed(apps, key = { _, app -> app.packageName + app.user.hashCode() }) { index, app ->
                     AllowedAppRow(
-                        app, index, apps.size, { onToggle(app) },
-                        Modifier
+                        app, index, apps.size,
+                        locked = !canToggle(app.isWhitelisted, isStrictSession),
+                        onToggle = {
+                            when {
+                                !canToggle(app.isWhitelisted, isStrictSession) ->
+                                    Toast.makeText(context, R.string.strict_no_remove, Toast.LENGTH_SHORT).show()
+
+                                isStrictSession -> adding = app
+                                else -> onToggle(app)
+                            }
+                        },
+                        modifier = Modifier
                             .animateItem(tween(240), settle(), tween(140))
                             .riseIn(2 + index)
                     )
@@ -84,7 +106,41 @@ fun WhitelistScreen(
 }
 
 @Composable
-private fun AllowedAppRow(app: WhitelistedApp, index: Int, count: Int, onToggle: () -> Unit, modifier: Modifier) {
+private fun AddDialog(app: WhitelistedApp, onAdd: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text(stringResource(R.string.strict_add_title, app.label)) },
+        text = { Text(stringResource(R.string.strict_add_warning)) },
+        confirmButton = {
+            TextButton({
+                onAdd()
+                onDismiss()
+            }) { Text(stringResource(R.string.add_app)) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
+@Composable
+private fun StrictNote(modifier: Modifier) {
+    Panel(modifier, color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Lock, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+            Spacer(Modifier.width(14.dp))
+            Text(
+                stringResource(R.string.strict_whitelist_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
+            )
+        }
+    }
+}
+
+@Composable
+private fun AllowedAppRow(
+    app: WhitelistedApp, index: Int, count: Int, locked: Boolean, onToggle: () -> Unit, modifier: Modifier
+) {
     val view = LocalView.current
     Row(
         modifier
@@ -106,6 +162,13 @@ private fun AllowedAppRow(app: WhitelistedApp, index: Int, count: Int, onToggle:
             style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.width(12.dp))
+        if (locked) {
+            Icon(
+                Icons.Rounded.Lock, stringResource(R.string.strict_no_remove), Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.width(10.dp))
+        }
         Tick(app.isWhitelisted)
     }
 }

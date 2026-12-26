@@ -198,8 +198,8 @@
     <string name="weekends">Fim de semana</string>
     <string name="manual_activation">Activação manual</string>
     <string name="min_short_suffix">m</string>
-    <string name="minutes_short_format">%1$d</string>
-    <string name="hours_short_format">%1$d</string>
+    <string name="minutes_short_format">%1$dm</string>
+    <string name="hours_short_format">%1$dh</string>
     <string name="hour_min_short_suffix">%1$dh %2$dm</string>
     <string name="less_than_one_minute">&lt; 1m</string>
     <string name="zero_time">0</string>
@@ -339,4 +339,12 @@
     <string name="appearance_dark">Escuro</string>
     <string name="focused_today">Foco hoje</string>
     <string name="based_on_reef">Baseado no Reef</string>
+    <string name="days_short_format">%1$dd</string>
+    <string name="days">Dias</string>
+    <string name="strict_add_title">Adicionar %1$s?</string>
+    <string name="strict_add_warning">Tem a certeza de que quer adicionar esta aplicação? O modo restrito está ativo, por isso só a poderá remover quando a sessão terminar.</string>
+    <string name="strict_whitelist_note">O modo restrito está ativo. Pode adicionar aplicações, mas só as pode remover quando a sessão terminar.</string>
+    <string name="strict_no_remove">Não pode remover aplicações no modo restrito</string>
+    <string name="strict_long_title">Bloquear durante %1$s?</string>
+    <string name="strict_long_warning">O modo restrito não pode ser pausado nem cancelado. Não poderá parar esta sessão até o tempo acabar.</string>
 </resources>

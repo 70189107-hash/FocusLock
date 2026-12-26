@@ -1,5 +1,8 @@
 package com.ashannauman.focuslock.timer
 
+import android.content.Context
+import com.ashannauman.focuslock.guard.UninstallGuard
+import com.ashannauman.focuslock.util.prefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -58,6 +61,14 @@ object TimerStateManager {
     fun reset() {
         _state.value = TimerSessionState()
         pomodoroConfig = null
+    }
+
+    /** A strict session is on, its Pomodoro breaks included. */
+    fun isStrictSession(context: Context): Boolean {
+        val now = _state.value
+        if (now.isRunning || now.isPaused) return now.isStrictMode
+        // Android restarted the app and the countdown hasn't been picked up again yet.
+        return prefs.getBoolean("strict_mode", false) && UninstallGuard.isFocusOn(context)
     }
 
     fun getCurrentPhase(): PomodoroPhase = _state.value.pomodoroPhase

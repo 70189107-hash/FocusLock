@@ -30,7 +30,7 @@ body:
     attributes:
       label: FocusLock version
       description: Shown under Settings, About.
-      placeholder: 1.0.0
+      placeholder: 1.1.0
     validations:
       required: true
   - type: textarea

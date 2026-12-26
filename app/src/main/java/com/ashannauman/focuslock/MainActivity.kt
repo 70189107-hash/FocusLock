@@ -38,7 +38,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.ashannauman.focuslock.accessibility.FocusModeService
-import com.ashannauman.focuslock.accessibility.formatTime
 import com.ashannauman.focuslock.guard.UninstallGuard
 import com.ashannauman.focuslock.intro.AppIntroActivity
 import com.ashannauman.focuslock.navigation.Screen
@@ -57,6 +56,7 @@ import com.ashannauman.focuslock.ui.focusstats.FocusStatsScreen
 import com.ashannauman.focuslock.ui.kit.Glide
 import com.ashannauman.focuslock.ui.kit.NavItem
 import com.ashannauman.focuslock.ui.kit.NavPill
+import com.ashannauman.focuslock.ui.kit.countdownText
 import com.ashannauman.focuslock.ui.kit.settle
 import com.ashannauman.focuslock.util.*
 import kotlinx.coroutines.Dispatchers
@@ -227,7 +227,7 @@ class MainActivity: ComponentActivity() {
                         pendingFocusModeStart = true
                         showAccessibilityDialog()
                     },
-                    currentTimeLeft = formatTime(timerState.timeRemaining),
+                    currentTimeLeft = countdownText(this@MainActivity, timerState.timeRemaining),
                     currentTimerState = timerState.pomodoroPhase.name,
                     whitelistedAppsCount = whitelistedCount,
                     usageMinutesToday = usageMinutes
@@ -239,7 +239,7 @@ class MainActivity: ComponentActivity() {
                     navController = navController,
                     isTimerRunning = timerState.isRunning,
                     isPaused = timerState.isPaused,
-                    currentTimeLeft = formatTime(timerState.timeRemaining),
+                    currentTimeLeft = countdownText(this@MainActivity, timerState.timeRemaining),
                     currentTimerState = timerState.pomodoroPhase.name,
                     isStrictMode = timerState.isStrictMode,
                     onStartTimer = { config -> startFocusMode(config) },
@@ -437,7 +437,8 @@ class MainActivity: ComponentActivity() {
         } catch (_: Exception) {
         }
         val timerState = TimerStateManager.state.value
-        if (!timerState.isRunning && !timerState.isPaused) {
+        // After Android restarts the app, the countdown can still be pending without running here yet.
+        if (!timerState.isRunning && !timerState.isPaused && !UninstallGuard.isFocusOn(this)) {
             prefs.edit {
                 putBoolean("focus_mode", false)
                 remove("strict_mode")

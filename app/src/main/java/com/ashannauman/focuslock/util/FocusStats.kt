@@ -92,68 +92,37 @@ object FocusStats {
         runCatching { file.writeText(json.encodeToString(_sessions.value)) }
     }
 
-    fun sessionsForDay(dayOffset: Int = 0): List<FocusSession> {
-        val day = LocalDate.now().plusDays(dayOffset.toLong())
-        val start = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val end =
-            day.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        return _sessions.value.filter { it.startTimestamp in start..end }
+    /** The timestamps from the start of [first] to the end of [last]. */
+    fun dayBounds(first: LocalDate, last: LocalDate = first): LongRange {
+        val zone = ZoneId.systemDefault()
+        return first.atStartOfDay(zone).toInstant().toEpochMilli() until
+                last.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
-    fun sessionsToday(): List<FocusSession> = sessionsForDay(0)
+    fun sessionsIn(range: LongRange): List<FocusSession> = _sessions.value.filter { it.overlaps(range) }
 
-    fun sessionsForWeek(weekOffset: Int = 0): List<FocusSession> {
-        val week = LocalDate.now().plusWeeks(weekOffset.toLong())
-        val start = week.with(DayOfWeek.MONDAY).atStartOfDay(ZoneId.systemDefault()).toInstant()
-            .toEpochMilli()
-        val end = week.with(DayOfWeek.SUNDAY).atTime(LocalTime.MAX).atZone(ZoneId.systemDefault())
-            .toInstant().toEpochMilli()
-        return _sessions.value.filter { it.startTimestamp in start..end }
-    }
+    fun focusTimeIn(range: LongRange): Long = _sessions.value.sumOf { it.focusTimeIn(range) }
 
-    fun sessionsForMonth(monthOffset: Int = 0): List<FocusSession> {
-        val month = YearMonth.now().plusMonths(monthOffset.toLong())
-        val start = month.atDay(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val end =
-            month.atEndOfMonth().atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant()
-                .toEpochMilli()
-        return _sessions.value.filter { it.startTimestamp in start..end }
-    }
+    fun focusToday(): Long = focusTimeIn(dayBounds(LocalDate.now()))
 
-    /** 7 (dayLabel, totalFocusMinutes) pairs for the Vico weekly chart. */
+    /** 7 (dayLabel, totalFocusMinutes) pairs for the weekly chart. */
     fun weeklyChartData(weekOffset: Int = 0): List<Pair<String, Float>> {
         val monday = LocalDate.now().plusWeeks(weekOffset.toLong()).with(DayOfWeek.MONDAY)
         return (0..6).map { i ->
             val day = monday.plusDays(i.toLong())
-            val dayStart = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val dayEnd =
-                day.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val minutes = _sessions.value
-                .filter { it.startTimestamp in dayStart..dayEnd }
-                .sumOf { it.totalFocusTime } / 60_000f
-            day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) to minutes
+            day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) to
+                    focusTimeIn(dayBounds(day)) / 60_000f
         }
     }
 
     /** Per-week (label, totalFocusMinutes) pairs for the monthly chart. */
     fun monthlyChartData(monthOffset: Int = 0): List<Pair<String, Float>> {
         val month = YearMonth.now().plusMonths(monthOffset.toLong())
-        val firstDay = month.atDay(1)
         val lastDay = month.atEndOfMonth()
-        val result = mutableListOf<Pair<String, Float>>()
-        var current = firstDay
-        while (!current.isAfter(lastDay)) {
-            val weekEnd = minOf(current.plusDays(6), lastDay)
-            val start = current.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val end = weekEnd.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant()
-                .toEpochMilli()
-            val minutes = _sessions.value
-                .filter { it.startTimestamp in start..end }
-                .sumOf { it.totalFocusTime } / 60_000f
-            result.add(current.format(java.time.format.DateTimeFormatter.ofPattern("MMM d")) to minutes)
-            current = current.plusDays(7)
-        }
-        return result
+        val label = java.time.format.DateTimeFormatter.ofPattern("MMM d")
+        return generateSequence(month.atDay(1)) { it.plusDays(7) }.takeWhile { !it.isAfter(lastDay) }
+            .map { it.format(label) to focusTimeIn(dayBounds(it, minOf(it.plusDays(6), lastDay))) / 60_000f }
+            .toList()
     }
 
     fun sessionById(id: String) = _sessions.value.find { it.id == id }

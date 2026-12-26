@@ -36,8 +36,10 @@ import com.ashannauman.focuslock.timer.PomodoroConfig
 import com.ashannauman.focuslock.timer.PomodoroPhase
 import com.ashannauman.focuslock.timer.TimerSessionState
 import com.ashannauman.focuslock.timer.TimerStateManager
+import com.ashannauman.focuslock.ui.kit.countdownText
+import com.ashannauman.focuslock.ui.kit.minutesLeft
+import com.ashannauman.focuslock.ui.kit.sessionDuration
 import com.ashannauman.focuslock.util.*
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 @SuppressLint("MissingPermission")
@@ -268,10 +270,8 @@ class FocusModeService: Service() {
         handler.postDelayed(tick, minOf(wait, left))
     }
 
-    private fun minutesLeft(millis: Long): Long = (millis + MINUTE_MS - 1) / MINUTE_MS
-
     private fun remainingText(millis: Long): String =
-        getString(R.string.time_remaining, "${minutesLeft(millis)}m")
+        getString(R.string.time_remaining, sessionDuration(this, minutesLeft(millis).toInt()))
 
     private fun pauseTimer() {
         if (TimerStateManager.state.value.isStrictMode) return
@@ -291,7 +291,7 @@ class FocusModeService: Service() {
 
         updateNotification(
             title = getNotificationTitle(),
-            text = formatTime(state.timeRemaining),
+            text = countdownText(this, state.timeRemaining),
             showPauseButton = false,
             timeLeft = state.timeRemaining
         )
@@ -622,7 +622,11 @@ class FocusModeService: Service() {
             setShowWhen(counting)
             setUsesChronometer(counting)
             setChronometerCountDown(counting)
-            setShortCriticalText(if (counting) null else "${minutesLeft(timeLeft)}m")
+            // The status bar has room for about seven letters.
+            setShortCriticalText(
+                if (counting) null
+                else sessionDuration(this@FocusModeService, minutesLeft(timeLeft).toInt()).takeIf { it.length <= 7 }
+            )
 
             clearActions()
 
@@ -792,11 +796,4 @@ class FocusModeService: Service() {
         prefs.edit { putBoolean("focus_mode", false) }
         TimerStateManager.reset()
     }
-}
-
-fun formatTime(millis: Long): String {
-    val totalSeconds = millis / 1000
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
 }
