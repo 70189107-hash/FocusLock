@@ -41,6 +41,7 @@ data class WhitelistedApp(
     val label: String,
     val icon: ImageBitmap,
     val isWhitelisted: Boolean,
+    val isEssential: Boolean,
     val user: UserHandle
 )
 
@@ -59,8 +60,8 @@ fun WhitelistScreen(
     onToggle: (WhitelistedApp) -> Unit,
 ) {
     val context = LocalContext.current
-    var adding by remember { mutableStateOf<WhitelistedApp?>(null) }
-    adding?.let { app -> AddDialog(app, { onToggle(app) }) { adding = null } }
+    var removing by remember { mutableStateOf<WhitelistedApp?>(null) }
+    removing?.let { app -> RemoveDialog(app, { onToggle(app) }) { removing = null } }
 
     AppScreen(title = stringResource(R.string.whitelist_apps_title), onBack = onBackPress) {
         item(key = "search") {
@@ -85,13 +86,16 @@ fun WhitelistScreen(
                 itemsIndexed(apps, key = { _, app -> app.packageName + app.user.hashCode() }) { index, app ->
                     AllowedAppRow(
                         app, index, apps.size,
-                        locked = !canToggle(app.isWhitelisted, isStrictSession),
+                        locked = !canToggle(app, isStrictSession),
                         onToggle = {
                             when {
-                                !canToggle(app.isWhitelisted, isStrictSession) ->
-                                    Toast.makeText(context, R.string.strict_no_remove, Toast.LENGTH_SHORT).show()
+                                !canToggle(app, isStrictSession) -> Toast.makeText(
+                                    context,
+                                    if (app.isWhitelisted) R.string.strict_essential else R.string.strict_no_add,
+                                    Toast.LENGTH_SHORT
+                                ).show()
 
-                                isStrictSession -> adding = app
+                                isStrictSession -> removing = app
                                 else -> onToggle(app)
                             }
                         },
@@ -106,17 +110,17 @@ fun WhitelistScreen(
 }
 
 @Composable
-private fun AddDialog(app: WhitelistedApp, onAdd: () -> Unit, onDismiss: () -> Unit) {
+private fun RemoveDialog(app: WhitelistedApp, onRemove: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        title = { Text(stringResource(R.string.strict_add_title, app.label)) },
-        text = { Text(stringResource(R.string.strict_add_warning)) },
+        title = { Text(stringResource(R.string.strict_remove_title, app.label)) },
+        text = { Text(stringResource(R.string.strict_remove_warning)) },
         confirmButton = {
             TextButton({
-                onAdd()
+                onRemove()
                 onDismiss()
-            }) { Text(stringResource(R.string.add_app)) }
+            }) { Text(stringResource(R.string.strict_remove)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
@@ -164,7 +168,9 @@ private fun AllowedAppRow(
         Spacer(Modifier.width(12.dp))
         if (locked) {
             Icon(
-                Icons.Rounded.Lock, stringResource(R.string.strict_no_remove), Modifier.size(18.dp),
+                Icons.Rounded.Lock,
+                stringResource(if (app.isWhitelisted) R.string.strict_essential else R.string.strict_no_add),
+                Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(10.dp))

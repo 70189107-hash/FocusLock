@@ -1,8 +1,12 @@
 package com.ashannauman.focuslock.util
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.os.Process
+import android.telecom.TelecomManager
+import android.view.inputmethod.InputMethodManager
 import androidx.core.content.edit
 import java.time.LocalDate
 import java.time.ZoneId
@@ -129,6 +133,31 @@ object Whitelist {
         ).forEach { pkg ->
             whitelist(pkg.packageName)
         }
+    }
+
+    /** What the phone can't be used without: home screen, keyboards, calls and the system's own windows. */
+    fun essentials(context: Context): Set<String> = buildSet {
+        addAll(
+            listOf(
+                "android", "com.android.systemui", "com.android.phone", "com.android.server.telecom",
+                "com.android.emergency",
+                // Some brands show calls in an app of their own
+                "com.android.incallui", "com.samsung.android.incallui"
+            )
+        )
+        defaultHome(context)?.let(::add)
+        context.getSystemService(TelecomManager::class.java)?.let {
+            it.defaultDialerPackage?.let(::add)
+            it.systemDialerPackage?.let(::add)
+        }
+        context.getSystemService(InputMethodManager::class.java)
+            ?.enabledInputMethodList?.forEach { add(it.packageName) }
+    }
+
+    fun defaultHome(context: Context): String? {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return context.packageManager
+            .resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
     }
 
     fun isWhitelisted(packageName: String): Boolean {

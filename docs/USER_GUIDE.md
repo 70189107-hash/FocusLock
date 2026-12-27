@@ -71,8 +71,9 @@ Tap **Whitelist apps** on Home and switch on the apps you want during focus. Pho
 your keyboard and the apps that came with your phone are allowed at first. You can switch those off
 too, if you want them blocked.
 
-**In strict mode** you can still add an app, but FocusLock asks if you're sure, because you can't take
-it off the list again until the session ends. The same goes for apps that were already on it.
+**In strict mode** you can't add any app until the session ends. You can still remove one, but
+FocusLock asks if you're sure, because you can't put it back until then. Your home screen, keyboard and
+phone app can't be removed during a strict session, so choose the rest of your list before you start.
 
 This list only affects focus sessions. Limits and routines still apply to apps on it.
 

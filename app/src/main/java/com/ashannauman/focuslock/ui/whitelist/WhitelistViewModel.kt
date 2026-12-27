@@ -17,6 +17,7 @@ class WhitelistViewModel(
     private val launcherApps: LauncherApps,
     private val packageManager: PackageManager,
     private val currentPackageName: String,
+    private val essentialApps: () -> Set<String>,
     private val isStrictSession: () -> Boolean
 ): ViewModel() {
 
@@ -36,6 +37,7 @@ class WhitelistViewModel(
         viewModelScope.launch {
             val apps = withContext(Dispatchers.IO) {
                 val profiles = launcherApps.profiles
+                val essentials = essentialApps()
                 val allAppsList = mutableListOf<WhitelistedApp>()
 
                 profiles.forEach { userHandle ->
@@ -74,6 +76,7 @@ class WhitelistViewModel(
                                     label = appInfo.loadLabel(packageManager).toString(),
                                     icon = badgedIcon.toBitmap().asImageBitmap(),
                                     isWhitelisted = Whitelist.isWhitelisted(appInfo.packageName),
+                                    isEssential = appInfo.packageName in essentials,
                                     user = userHandle
                                 )
                             }
@@ -106,7 +109,7 @@ class WhitelistViewModel(
     }
 
     fun toggleWhitelist(app: WhitelistedApp) {
-        if (!canToggle(app.isWhitelisted, isStrictSession())) return
+        if (!canToggle(app, isStrictSession())) return
         if (app.isWhitelisted) Whitelist.unwhitelist(app.packageName)
         else Whitelist.whitelist(app.packageName)
 
@@ -121,5 +124,12 @@ class WhitelistViewModel(
     }
 }
 
-/** During a strict session, apps can be added to the whitelist but not taken off it. */
-fun canToggle(isWhitelisted: Boolean, isStrictSession: Boolean): Boolean = !(isWhitelisted && isStrictSession)
+fun canToggle(app: WhitelistedApp, isStrictSession: Boolean): Boolean =
+    canToggle(app.isWhitelisted, app.isEssential, isStrictSession)
+
+/**
+ * During a strict session, apps can be taken off the whitelist but not added to it. Apps the phone
+ * can't be used without stay, because there would be no way to bring them back.
+ */
+fun canToggle(isWhitelisted: Boolean, isEssential: Boolean, isStrictSession: Boolean): Boolean =
+    !isStrictSession || isWhitelisted && !isEssential

@@ -19,6 +19,7 @@ import com.ashannauman.focuslock.ui.appusage.AppUsageStats
 import com.ashannauman.focuslock.ui.appusage.AppUsageViewModel
 import com.ashannauman.focuslock.ui.whitelist.WhitelistScreen
 import com.ashannauman.focuslock.ui.whitelist.WhitelistViewModel
+import com.ashannauman.focuslock.util.Whitelist
 
 @Composable
 fun UsageScreenWrapper(
@@ -62,9 +63,11 @@ fun WhitelistScreenWrapper(
         factory = object: ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T: ViewModel> create(modelClass: Class<T>): T =
-                WhitelistViewModel(launcherApps, packageManager, currentPackageName) {
-                    TimerStateManager.isStrictSession(context)
-                } as T
+                WhitelistViewModel(
+                    launcherApps, packageManager, currentPackageName,
+                    essentialApps = { Whitelist.essentials(context) },
+                    isStrictSession = { TimerStateManager.isStrictSession(context) }
+                ) as T
         }
     )
 

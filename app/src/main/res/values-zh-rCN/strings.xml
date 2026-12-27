@@ -333,10 +333,12 @@
     <string name="based_on_reef">基于 Reef</string>
     <string name="days_short_format">%1$d天</string>
     <string name="days">天</string>
-    <string name="strict_add_title">添加 %1$s？</string>
-    <string name="strict_add_warning">确定要添加这个应用吗？严格模式已开启，会话结束前无法再将其移除。</string>
-    <string name="strict_whitelist_note">严格模式已开启。你可以添加应用，但在会话结束前无法移除。</string>
-    <string name="strict_no_remove">严格模式下无法移除应用</string>
     <string name="strict_long_title">锁定 %1$s？</string>
     <string name="strict_long_warning">严格模式无法暂停或取消。时间结束前，你无法停止本次会话。</string>
+    <string name="strict_remove_title">移除 %1$s？</string>
+    <string name="strict_remove_warning">确定要移除这个应用吗？严格模式已开启，会话结束前无法再将其添加回来。</string>
+    <string name="strict_whitelist_note">严格模式已开启。你可以移除应用，但在会话结束前无法添加。</string>
+    <string name="strict_no_add">严格模式下无法添加应用</string>
+    <string name="strict_essential">手机需要这个应用才能使用，严格模式下无法移除</string>
+    <string name="strict_remove">移除</string>
 </resources>

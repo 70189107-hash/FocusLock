@@ -393,10 +393,12 @@
     <string name="based_on_reef">Based on Reef</string>
     <string name="days_short_format">%1$dd</string>
     <string name="days">Days</string>
-    <string name="strict_add_title">Add %1$s?</string>
-    <string name="strict_add_warning">Are you sure you want to add this app? Strict mode is on, so you can\'t remove it again until the session ends.</string>
-    <string name="strict_whitelist_note">Strict mode is on. You can add apps, but you can\'t remove any until the session ends.</string>
-    <string name="strict_no_remove">You can\'t remove apps in strict mode</string>
     <string name="strict_long_title">Lock in for %1$s?</string>
     <string name="strict_long_warning">Strict mode can\'t be paused or cancelled. You won\'t be able to stop this session until the time is up.</string>
+    <string name="strict_remove_title">Remove %1$s?</string>
+    <string name="strict_remove_warning">Are you sure you want to remove this app? Strict mode is on, so you can\'t add it back until the session ends.</string>
+    <string name="strict_whitelist_note">Strict mode is on. You can remove apps, but you can\'t add any until the session ends.</string>
+    <string name="strict_no_add">You can\'t add apps in strict mode</string>
+    <string name="strict_essential">Your phone needs this app, so it can\'t be removed in strict mode</string>
+    <string name="strict_remove">Remove</string>
 </resources>

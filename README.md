@@ -40,7 +40,7 @@ No ads, no account, no tracking. The app doesn't even ask Android for internet a
 | **Focus sessions** | Pick any length up to 7 days, or slide on Home to repeat your last one. |
 | **Uninstall lock** | While a focus countdown runs, FocusLock can't be uninstalled, force-stopped or switched off from the phone's settings. |
 | **Pomodoro** | Rounds of focus with short and long breaks, all adjustable. |
-| **Strict mode** | No pausing, no cancelling and no taking apps off your whitelist until the time is up. |
+| **Strict mode** | No pausing, no cancelling and no adding apps to your whitelist until the time is up. |
 | **Daily app limits** | A warning as you get close, then the app closes for the rest of the day. |
 | **Website blocking** | Block a site completely or give it a daily limit, in Chrome, Firefox, Brave and Opera. |
 | **Routines** | Tighter app limits that switch on by themselves at the times and days you choose. |

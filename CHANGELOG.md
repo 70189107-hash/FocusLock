@@ -2,6 +2,18 @@
 
 Notable changes to FocusLock. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.2.0 - 2026-12-27
+
+### Changed
+
+- The whitelist rule for strict sessions is reversed: apps can be removed after a warning, but none can
+  be added, or added back, until the session ends.
+- The home screen, keyboard and phone app stay on the whitelist during a strict session.
+
+### Fixed
+
+- Opening FocusLock during a strict session could add apps to the whitelist that offer a home screen.
+
 ## 1.1.0 - 2026-12-26
 
 ### Added

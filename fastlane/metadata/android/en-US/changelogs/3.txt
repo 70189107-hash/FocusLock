@@ -1,0 +1,1 @@
+In strict mode, apps can be removed from the whitelist after a warning, but none can be added until the session ends.

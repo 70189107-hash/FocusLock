@@ -343,10 +343,12 @@
     <string name="based_on_reef">На основе Reef</string>
     <string name="days_short_format">%1$dd</string>
     <string name="days">Дни</string>
-    <string name="strict_add_title">Добавить %1$s?</string>
-    <string name="strict_add_warning">Точно добавить это приложение? Включён строгий режим, поэтому убрать его можно будет только после окончания сеанса.</string>
-    <string name="strict_whitelist_note">Включён строгий режим. Приложения можно добавлять, но нельзя убирать до окончания сеанса.</string>
-    <string name="strict_no_remove">В строгом режиме нельзя убирать приложения</string>
     <string name="strict_long_title">Заблокировать на %1$s?</string>
     <string name="strict_long_warning">Строгий режим нельзя приостановить или отменить. Остановить этот сеанс до конца времени не получится.</string>
+    <string name="strict_remove_title">Убрать %1$s?</string>
+    <string name="strict_remove_warning">Точно убрать это приложение? Включён строгий режим, поэтому вернуть его можно будет только после окончания сеанса.</string>
+    <string name="strict_whitelist_note">Включён строгий режим. Приложения можно убирать, но нельзя добавлять до окончания сеанса.</string>
+    <string name="strict_no_add">В строгом режиме нельзя добавлять приложения</string>
+    <string name="strict_essential">Это приложение нужно для работы телефона, поэтому в строгом режиме его нельзя убрать</string>
+    <string name="strict_remove">Убрать</string>
 </resources>

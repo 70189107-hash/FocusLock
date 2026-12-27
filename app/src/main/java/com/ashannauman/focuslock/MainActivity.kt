@@ -447,6 +447,11 @@ class MainActivity: ComponentActivity() {
     }
 
     private fun addExceptions() {
+        if (TimerStateManager.isStrictSession(this)) {
+            // Nothing new gets onto the whitelist now, except the home screen that is really in use.
+            Whitelist.defaultHome(this)?.let(Whitelist::whitelist)
+            return
+        }
         val intent = Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }
         packageManager.queryIntentActivities(intent, 0).forEach {
             val packageName = it.activityInfo.packageName

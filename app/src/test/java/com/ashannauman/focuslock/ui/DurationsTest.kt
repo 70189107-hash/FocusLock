@@ -51,10 +51,16 @@ class DurationsTest {
     }
 
     @Test
-    fun strictSessionsOnlyAllowAdding() {
-        assertTrue(canToggle(isWhitelisted = false, isStrictSession = true))
-        assertFalse(canToggle(isWhitelisted = true, isStrictSession = true))
-        assertTrue(canToggle(isWhitelisted = true, isStrictSession = false))
-        assertTrue(canToggle(isWhitelisted = false, isStrictSession = false))
+    fun strictSessionsOnlyAllowRemoving() {
+        assertTrue(canToggle(isWhitelisted = true, isEssential = false, isStrictSession = true))
+        assertFalse(canToggle(isWhitelisted = false, isEssential = false, isStrictSession = true))
+        assertTrue(canToggle(isWhitelisted = true, isEssential = false, isStrictSession = false))
+        assertTrue(canToggle(isWhitelisted = false, isEssential = false, isStrictSession = false))
+    }
+
+    @Test
+    fun strictSessionsKeepWhatThePhoneNeeds() {
+        assertFalse(canToggle(isWhitelisted = true, isEssential = true, isStrictSession = true))
+        assertTrue(canToggle(isWhitelisted = true, isEssential = true, isStrictSession = false))
     }
 }
